@@ -6,5 +6,18 @@ use Illuminate\Database\Eloquent\Model;
 
 class Claim extends Model
 {
-    //
+    protected $fillable = [
+        'item_id', 'user_id', 'proof_description',
+        'proof_image', 'status', 'qr_token'
+    ];
+
+    public function item()
+    {
+        return $this->belongsTo(Item::class);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }
