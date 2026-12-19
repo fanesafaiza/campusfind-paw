@@ -18,12 +18,16 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto">
-                    <li class="nav-item"><a class="nav-link" href="{{ route('items.index') }}">Katalog Barang</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('items.index') }}">Katalog Temuan</a>
+                    </li>
                     @auth
-                        <li class="nav-item"><a class="nav-link" href="{{ route('items.create') }}">+ Lapor Barang</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ route('items.my') }}">Laporan Saya</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ route('claims.my') }}">Klaim Saya</a></li>
-                        @if(auth()->user()->role === 'admin')
+                        @if(auth()->user()->role === 'mahasiswa')
+                            <li class="nav-item"><a class="nav-link" href="{{ route('items.create') }}">Lapor Hilang</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ route('items.my') }}">Laporan Saya</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ route('claims.my') }}">Klaim Saya</a></li>
+                        @elseif(auth()->user()->role === 'admin')
+                            <li class="nav-item"><a class="nav-link" href="{{ route('items.create') }}">Input Temuan</a></li>
                             <li class="nav-item"><a class="nav-link fw-semibold text-warning" href="{{ route('admin.dashboard') }}">Dashboard Admin</a></li>
                         @endif
                     @endauth
@@ -54,36 +58,18 @@
     </nav>
 
     <main class="container py-4">
+        @if(session('success'))
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @endif
         @yield('content')
     </main>
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-    @if(session('success'))
-    <script>
-        Swal.fire({
-            icon: 'success',
-            title: 'Berhasil!',
-            text: "{{ session('success') }}",
-            timer: 2500,
-            showConfirmButton: false
-        });
-    </script>
-    @endif
-
-    @if(session('error'))
-    <script>
-        Swal.fire({
-            icon: 'error',
-            title: 'Gagal!',
-            text: "{{ session('error') }}",
-        });
-    </script>
-    @endif
-
     @stack('scripts')
 </body>
 </html>
