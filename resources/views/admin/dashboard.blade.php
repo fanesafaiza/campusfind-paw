@@ -91,8 +91,8 @@
                                 @method('PATCH')
                                 <button type="button" class="btn btn-sm btn-danger btn-confirm" data-msg="Tolak pengajuan klaim ini?">Tolak</button>
                             </form>
-                        @elseif($claim->status === 'approved')
-                            <a href="{{ route('claims.pdf', $claim->id) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                        @elseif(auth()->user()->role === 'admin' && $claim->status === 'approved')
+                            <a href="{{ route('claims.pdf', $claim) }}" target="_blank" class="btn btn-sm btn-outline-primary">
                                 Cetak PDF & QR
                             </a>
                         @else
