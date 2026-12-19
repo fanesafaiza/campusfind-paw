@@ -20,10 +20,14 @@
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item"><a class="nav-link" href="{{ route('items.index') }}">Katalog Barang</a></li>
                     @auth
-                        <li class="nav-item"><a class="nav-link" href="{{ route('items.create') }}">+ Lapor Barang</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ route('items.my') }}">Laporan Saya</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ route('claims.my') }}">Klaim Saya</a></li>
+                        @if(auth()->user()->role === 'mahasiswa')
+                            <li class="nav-item"><a class="nav-link" href="{{ route('items.create') }}">+ Lapor Kehilangan</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ route('items.my') }}">Laporan Saya</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ route('claims.my') }}">Klaim Saya</a></li>
+                        @endif
+
                         @if(auth()->user()->role === 'admin')
+                            <li class="nav-item"><a class="nav-link" href="{{ route('items.create') }}">+ Input Temuan</a></li>
                             <li class="nav-item"><a class="nav-link fw-semibold text-warning" href="{{ route('admin.dashboard') }}">Dashboard Admin</a></li>
                         @endif
                     @endauth
