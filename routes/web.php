@@ -13,6 +13,7 @@ Auth::routes();
 Route::get('/', [ItemController::class, 'index'])->name('items.index');
 Route::get('/items/{item}', [ItemController::class, 'show'])->name('items.show')->whereNumber('item');
 
+
 // Halaman Wajib Login (Middleware auth)
 Route::middleware(['auth'])->group(function () {
     // CRUD Laporan Barang (Anggota 2)
