@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Claim;
 use App\Models\Item;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Yajra\DataTables\Facades\DataTables;
@@ -19,20 +20,38 @@ class AdminController extends Controller
         $pendingClaims = Claim::where('status', 'pending')->count();
         $totalCategories = Category::count();
 
+        $categories = Category::orderBy('name')->get();
         $claims = Claim::with(['item', 'user'])->latest()->get();
+        $lostAnnouncements = Item::with(['category', 'user'])
+            ->where('type', 'hilang')
+            ->where('status', 'open')
+            ->latest()
+            ->get();
 
         return view('admin.dashboard', compact(
             'totalItems',
             'openItems',
             'pendingClaims',
             'totalCategories',
-            'claims'
+            'categories',
+            'claims',
+            'lostAnnouncements'
         ));
     }
 
-    public function itemsData()
+    public function itemsData(Request $request)
     {
         $items = Item::with(['category', 'user'])->select('items.*');
+
+        if ($request->filled('type')) {
+            $items->where('type', $request->type);
+        }
+        if ($request->filled('category_id')) {
+            $items->where('category_id', $request->category_id);
+        }
+        if ($request->filled('status')) {
+            $items->where('status', $request->status);
+        }
 
         return DataTables::of($items)
             ->addIndexColumn()
