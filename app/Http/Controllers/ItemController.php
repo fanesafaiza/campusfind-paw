@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Storage;
 
 class ItemController extends Controller
 {
-    // Katalog publik
+    // Katalog publik (hanya yang masih open)
     public function index()
     {
         $items = Item::with(['category', 'user'])
@@ -104,6 +104,19 @@ class ItemController extends Controller
             ->with('success', 'Laporan berhasil diperbarui.');
     }
 
+    // Arsipkan pengumuman/laporan (khusus admin, histori tetap tersimpan)
+    public function archive(Item $item)
+    {
+        abort_unless(auth()->user()->role === 'admin', 403);
+
+        $item->update([
+            'status' => 'closed', // ganti ke 'archived' kalau enum DB kalian pakai itu
+        ]);
+
+        return back()->with('success', 'Laporan berhasil diarsipkan dan disembunyikan dari katalog aktif.');
+    }
+
+    // Hapus permanen (untuk spam / duplikat / salah input)
     public function destroy(Item $item)
     {
         $this->authorizeOwner($item);
