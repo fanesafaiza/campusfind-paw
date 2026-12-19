@@ -2,6 +2,14 @@
 
 @section('content')
 <div class="container py-3" style="max-width:800px">
+    @if (session('success'))
+        <div class="alert alert-success">{{ session('success') }}</div>
+    @endif
+
+    @if (session('error'))
+        <div class="alert alert-danger">{{ session('error') }}</div>
+    @endif
+
     <div class="card shadow-sm">
         @if ($item->image_path)
             <img src="{{ asset('storage/' . $item->image_path) }}" class="card-img-top"
@@ -37,9 +45,12 @@
                         && $item->status === 'open'
                         && (int) $user->id !== (int) $item->user_id;
 
-                    $alreadyClaimed = $item->claims()
-                        ->where('user_id', $user->id)
-                        ->exists();
+                    if ($canClaim) {
+                        $alreadyClaimed = $item->claims()
+                            ->where('user_id', $user->id)
+                            ->whereIn('status', ['pending', 'approved'])
+                            ->exists();
+                    }
                 }
             @endphp
 
@@ -88,6 +99,31 @@
                                 Partial form klaim (<code>claims._form</code>) belum ditemukan.
                             </div>
                         @endif
+                    </div>
+                @elseif (! $canClaim)
+                    @if ((int) auth()->id() === (int) $item->user_id)
+                        <div class="alert alert-secondary mt-3 mb-0">
+                            Ini adalah laporan yang kamu buat sendiri.
+                        </div>
+                    @elseif ($item->type === 'hilang')
+                        <div class="alert alert-secondary mt-3 mb-0">
+                            Ini adalah pengumuman <strong>barang hilang</strong>. Jika menemukannya, laporkan sebagai barang temuan atau serahkan ke Admin/Pos Keamanan.
+                        </div>
+                    @elseif ($item->status !== 'open')
+                        <div class="alert alert-info mt-3 mb-0">
+                            Barang ini sudah tidak menerima klaim baru (status: <strong>{{ strtoupper($item->status) }}</strong>).
+                        </div>
+                    @elseif (auth()->user()->role === 'admin')
+                        <div class="alert alert-light border mt-3 mb-0">
+                            Akun Admin memverifikasi klaim melalui Dashboard Admin.
+                        </div>
+                    @endif
+                @endif
+            @else
+                @if ($item->type === 'temuan' && $item->status === 'open')
+                    <div class="alert alert-light border mt-3 mb-0 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <span>Login dengan akun mahasiswa untuk mengajukan klaim barang temuan ini.</span>
+                        <a href="{{ route('login') }}" class="btn btn-primary btn-sm">Login</a>
                     </div>
                 @endif
             @endauth

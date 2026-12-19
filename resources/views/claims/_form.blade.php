@@ -7,7 +7,8 @@
             Sertakan ciri spesifik atau bukti kepemilikan yang tidak terlihat jelas di foto agar admin dapat memverifikasi klaim kamu.
         </p>
 
-        <form action="{{ route('claims.store', $item->id) }}" method="POST" enctype="multipart/form-data">
+        <form action="{{ route('claims.store', $item->id) }}" method="POST" enctype="multipart/form-data"
+              onsubmit="if (!confirm('Kirim pengajuan klaim dengan data ini?')) return false; const btn = this.querySelector('button[type=submit]'); btn.disabled = true; btn.innerText = 'Mengirim...';">
             @csrf
 
             <div class="mb-3">
@@ -22,23 +23,25 @@
                     placeholder="Contoh: Warna casing dalam, stiker di bagian belakang, isi dompet, atau waktu terakhir terlihat..."
                     required
                 >{{ old('proof_description') }}</textarea>
+                <div class="form-text">Minimal 10 karakter.</div>
                 @error('proof_description')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
 
             <div class="mb-3">
-                <label for="proof_photo" class="form-label fw-medium">
+                <label for="proof_image" class="form-label fw-medium">
                     Foto Bukti Pendukung (Opsional)
                 </label>
                 <input
                     type="file"
-                    name="proof_photo"
-                    id="proof_photo"
-                    accept="image/*"
-                    class="form-control @error('proof_photo') is-invalid @enderror"
+                    name="proof_image"
+                    id="proof_image"
+                    accept="image/jpeg,image/png,image/jpg"
+                    class="form-control @error('proof_image') is-invalid @enderror"
                 >
-                @error('proof_photo')
+                <div class="form-text">Format JPG, JPEG, atau PNG, maksimal 2 MB.</div>
+                @error('proof_image')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
